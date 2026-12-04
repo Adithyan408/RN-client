@@ -9,7 +9,7 @@ import { MainLayout } from '../../components/layout/MainLayout';
 import { useUI } from '../../context/UIContext';
 import { setUser } from '../../features/auth/authSlice';
 import { setCartCount } from '../../features/cart/cartSlice';
-import { extractErrorMessage } from '../../services/api';
+import { extractErrorMessage, isUnauthorizedError } from '../../services/api';
 import { cartService } from '../../services/cart.service';
 import type { BreadcrumbItem, CartItem } from '../../types/user.types';
 import { FALLBACK_BOOK_IMAGE, formatCurrency, resolveImageUrl } from '../../utils/formatters';
@@ -37,11 +37,15 @@ export function CartPage() {
       dispatch(setUser(res.user ?? null));
       dispatch(setCartCount((res.cart ?? []).length));
     } catch (err) {
-      showToast(extractErrorMessage(err, 'Unable to load cart'), 'error');
+      if (isUnauthorizedError(err)) {
+        navigate('/login', { replace: true });
+      } else {
+        showToast(extractErrorMessage(err, 'Unable to load cart'), 'error');
+      }
     } finally {
       setLoading(false);
     }
-  }, [dispatch, showToast]);
+  }, [dispatch, navigate, showToast]);
 
   useEffect(() => {
     void Promise.resolve().then(fetchCart);
@@ -53,8 +57,8 @@ export function CartPage() {
       showToast(`Only ${stock} items available in stock.`, 'error');
       return;
     }
-    if (nextQty > 5) {
-      showToast('Maximum 5 units allowed per item.', 'error');
+    if (nextQty > 10) {
+      showToast('Maximum 10 units allowed per item.', 'error');
       return;
     }
 
@@ -215,7 +219,7 @@ export function CartPage() {
                       </span>
                       <button
                         type="button"
-                        disabled={item.quantity >= Math.min(item.stock, 5)}
+                        disabled={item.quantity >= Math.min(item.stock, 10)}
                         onClick={() =>
                           void handleQuantityChange(item._id, item.quantity + 1, item.stock)
                         }

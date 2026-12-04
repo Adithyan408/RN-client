@@ -184,11 +184,17 @@ export function WishlistPage() {
                     </Link>
 
                     <div className="flex items-center gap-2 mt-1">
-                      <span className="font-bold text-gray-900">
-                        {formatCurrency(item.offerPrice || item.price || item.regularPrice)}
-                      </span>
-                      {item.regularPrice > (item.offerPrice || item.price) && (
-                        <span className="text-xs text-gray-400 line-through">
+                      {item.offerPrice > 0 && item.offerPrice < item.regularPrice ? (
+                        <>
+                          <span className="text-xs text-gray-400 line-through">
+                            {formatCurrency(item.regularPrice)}
+                          </span>
+                          <span className="font-bold text-red-600">
+                            {formatCurrency(item.offerPrice)}
+                          </span>
+                        </>
+                      ) : (
+                        <span className="font-bold text-gray-900">
                           {formatCurrency(item.regularPrice)}
                         </span>
                       )}

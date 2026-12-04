@@ -138,6 +138,23 @@ export function OrderDetailsPage() {
   const { order, selectedAddress, isInvoiceAvailable, canCancelIndividually, isRetryEligible } =
     data;
 
+  const billingSubtotal = order.total ?? order.subtotal ?? order.finalPayable ?? 0;
+  const finalPayableAmount = order.finalPayable ?? order.payableAmount ?? billingSubtotal;
+
+  const getStatusBadgeClasses = (status: string): string => {
+    const normalized = status.toLowerCase();
+    if (normalized === 'cancelled' || normalized === 'failed') {
+      return 'bg-red-100 text-red-700';
+    }
+    if (normalized === 'delivered' || normalized === 'completed' || normalized === 'paid') {
+      return 'bg-emerald-100 text-emerald-700';
+    }
+    if (normalized === 'returned' || normalized === 'return_requested') {
+      return 'bg-amber-100 text-amber-700';
+    }
+    return 'bg-indigo-50 text-indigo-700';
+  };
+
   return (
     <MainLayout>
       <main className="max-w-5xl mx-auto px-4 py-8 space-y-6">
@@ -158,14 +175,16 @@ export function OrderDetailsPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <span className="px-3.5 py-1.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold uppercase">
+            <span
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold uppercase ${getStatusBadgeClasses(order.status)}`}
+            >
               {order.status}
             </span>
 
             {isRetryEligible && (
               <button
                 type="button"
-                onClick={() => navigate(`/checkout/payment?retry=order&orderId=${order.orderId}`)}
+                onClick={() => navigate(`/checkout/payment?retry=db&orderId=${order.orderId}`)}
                 className="px-4 py-2 rounded-xl bg-amber-500 text-white text-xs font-bold hover:bg-amber-600 cursor-pointer"
               >
                 Retry Payment
@@ -211,7 +230,7 @@ export function OrderDetailsPage() {
             </h2>
             <div className="flex justify-between">
               <span className="text-gray-500">Order Total</span>
-              <span className="font-semibold">{formatCurrency(order.total)}</span>
+              <span className="font-semibold">{formatCurrency(billingSubtotal)}</span>
             </div>
             {Boolean(order.discount) && (
               <div className="flex justify-between text-emerald-600">
@@ -225,9 +244,7 @@ export function OrderDetailsPage() {
             </div>
             <div className="flex justify-between pt-2 border-t font-black text-gray-900">
               <span>Final Payable</span>
-              <span className="text-indigo-600">
-                {formatCurrency(order.finalPayable ?? order.total)}
-              </span>
+              <span className="text-indigo-600">{formatCurrency(finalPayableAmount)}</span>
             </div>
           </div>
 
@@ -236,9 +253,21 @@ export function OrderDetailsPage() {
               Payment &amp; Status
             </h2>
             <p className="text-gray-700">
-              <span className="text-gray-500">Status: </span>
+              <span className="text-gray-500">Order Status: </span>
               <span className="font-bold uppercase">{order.status}</span>
             </p>
+            {order.paymentMethod && (
+              <p className="text-gray-700">
+                <span className="text-gray-500">Method: </span>
+                <span className="font-bold">{order.paymentMethod}</span>
+              </p>
+            )}
+            {order.paymentStatus && (
+              <p className="text-gray-700">
+                <span className="text-gray-500">Payment: </span>
+                <span className="font-bold uppercase">{order.paymentStatus}</span>
+              </p>
+            )}
             {order.paymentId && (
               <p className="text-gray-700 break-all">
                 <span className="text-gray-500">Payment ID: </span>
@@ -281,8 +310,12 @@ export function OrderDetailsPage() {
           <h2 className="text-lg font-bold text-gray-900">Ordered Items</h2>
 
           <div className="divide-y divide-gray-100">
-            {order.items.map((item) => {
-              const imgSrc = item.productImage || item.product?.productImage?.[0];
+            {(order.items ?? []).map((item, idx) => {
+              const rawImg = Array.isArray(item.productImage)
+                ? item.productImage[0]
+                : item.productImage;
+              const imgSrc = rawImg || item.product?.productImage?.[0];
+              const itemSubtotal = item.subtotal ?? (item.unitPrice ?? 0) * item.quantity;
               const canCancelItem =
                 canCancelIndividually &&
                 (item.status === 'ordered' || item.status === 'shipped');
@@ -291,11 +324,11 @@ export function OrderDetailsPage() {
                 (!item.returnStatus || item.returnStatus === 'none');
 
               return (
-                <div key={item._id} className="py-4 space-y-3">
+                <div key={item._id || idx} className="py-4 space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                     <img
                       src={resolveImageUrl(imgSrc, FALLBACK_BOOK_IMAGE)}
-                      alt={item.productName}
+                      alt={item.productName || 'Book cover'}
                       className="w-16 h-20 object-cover rounded-xl bg-gray-100 shrink-0"
                     />
 
@@ -304,10 +337,12 @@ export function OrderDetailsPage() {
                       <p className="text-xs text-gray-500 mt-1">
                         Qty: {item.quantity} × {formatCurrency(item.unitPrice)} ={' '}
                         <span className="font-bold text-gray-800">
-                          {formatCurrency(item.subtotal)}
+                          {formatCurrency(itemSubtotal)}
                         </span>
                       </p>
-                      <span className="inline-block mt-2 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase bg-gray-100 text-gray-700">
+                      <span
+                        className={`inline-block mt-2 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase ${getStatusBadgeClasses(item.status)}`}
+                      >
                         {item.status}
                       </span>
                     </div>

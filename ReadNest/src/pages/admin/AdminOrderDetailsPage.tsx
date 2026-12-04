@@ -195,7 +195,12 @@ export function AdminOrderDetailsPage() {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div className="flex items-center gap-4">
                         <img
-                          src={resolveImageUrl(item.productImage, FALLBACK_BOOK_IMAGE)}
+                          src={resolveImageUrl(
+                            Array.isArray(item.productImage)
+                              ? item.productImage[0]
+                              : item.productImage,
+                            FALLBACK_BOOK_IMAGE,
+                          )}
                           alt={item.productName}
                           className="w-16 h-20 object-cover rounded-xl bg-gray-100"
                         />

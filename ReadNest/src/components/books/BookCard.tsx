@@ -1,10 +1,12 @@
 import type { MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
-import type { Product } from '../../types/book.types';
+import type { Category, Product } from '../../types/book.types';
 import { formatCurrency } from '../../utils/formatters';
+import { getEffectiveOfferPricing } from '../../utils/offer';
 
 interface BookCardProps {
   product: Product;
+  category?: Category | null;
   isWishlisted?: boolean;
   onToggleWishlist?: (productId: string) => void;
   linkQuery?: string;
@@ -12,10 +14,12 @@ interface BookCardProps {
 
 export function BookCard({
   product,
+  category,
   isWishlisted = false,
   onToggleWishlist,
   linkQuery = '',
 }: BookCardProps) {
+  const { hasOffer, offerPrice } = getEffectiveOfferPricing(product, category);
   const handleWishlistClick = (e: MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     e.stopPropagation();
@@ -69,13 +73,13 @@ export function BookCard({
         </h3>
 
         <div className="mt-auto">
-          {product.offerPrice !== undefined && product.offerPrice < product.regularPrice ? (
+          {hasOffer && offerPrice !== null ? (
             <>
               <span className="text-xs text-gray-400 line-through">
                 {formatCurrency(product.regularPrice)}
               </span>
               <span className="ml-2 text-lg font-bold text-red-600">
-                {formatCurrency(product.offerPrice)}
+                {formatCurrency(offerPrice)}
               </span>
             </>
           ) : (

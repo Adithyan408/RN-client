@@ -64,7 +64,7 @@ export interface OrderItem {
   _id: string;
   productId?: string;
   productName: string;
-  productImage?: string;
+  productImage?: string[] | string;
   product?: {
     _id?: string;
     productImage?: string[];
@@ -73,6 +73,7 @@ export interface OrderItem {
   unitPrice: number;
   quantity: number;
   subtotal: number;
+  finalAmount?: number;
   returnStatus?: 'none' | 'requested' | 'approved' | 'rejected' | string;
   returnReason?: string;
   adminReturnNote?: string;
@@ -89,8 +90,10 @@ export interface Order {
   couponCode?: string | null;
   shippingCharge?: number;
   discount?: number;
+  subtotal?: number;
+  payableAmount?: number;
   finalPayable?: number;
-  total: number;
+  total?: number;
   items: OrderItem[];
   address?: Address;
   user?: {

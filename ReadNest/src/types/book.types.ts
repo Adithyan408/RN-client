@@ -21,14 +21,16 @@ export interface Product {
   category: string;
   language?: string;
   regularPrice: number;
-  salePrice?: number;
-  offerPrice?: number;
+  salePrice?: number | null;
+  offerPrice?: number | null;
   bestDiscount?: number;
   stock: number;
   rating?: number;
   isListed?: boolean;
   productImage?: string[];
-  offer?: ProductOffer;
+  offer?: ProductOffer | number | null;
+  offerStart?: string | null;
+  offerEnd?: string | null;
   createdAt?: string;
 }
 
@@ -36,7 +38,9 @@ export interface Category {
   _id: string;
   categoryName: string;
   isListed?: boolean;
-  offer?: ProductOffer;
+  offer?: ProductOffer | number | null;
+  offerStart?: string | null;
+  offerEnd?: string | null;
 }
 
 export interface LiveSearchProduct {

@@ -30,12 +30,13 @@ export const toDateInputValue = (dateValue: string | Date | undefined | null): s
 };
 
 export const resolveImageUrl = (
-  src: string | undefined | null,
+  src: string | string[] | undefined | null,
   fallback: string = FALLBACK_BOOK_IMAGE,
 ): string => {
-  if (!src || src.trim() === '') return fallback;
-  if (src === '/images/placeholder.png') return FALLBACK_BOOK_IMAGE;
-  if (src === '/images/logo2.png') return BRAND_LOGO_IMAGE;
-  if (src === '/images/chetan Bagat BOOk.jpg') return FALLBACK_BANNER_IMAGE;
-  return src;
+  const value = Array.isArray(src) ? src[0] : src;
+  if (typeof value !== 'string' || value.trim() === '') return fallback;
+  if (value === '/images/placeholder.png') return FALLBACK_BOOK_IMAGE;
+  if (value === '/images/logo2.png') return BRAND_LOGO_IMAGE;
+  if (value === '/images/chetan Bagat BOOk.jpg') return FALLBACK_BANNER_IMAGE;
+  return value;
 };

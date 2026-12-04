@@ -5,7 +5,7 @@ import { Breadcrumbs } from '../../components/common/Breadcrumbs';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import { MainLayout } from '../../components/layout/MainLayout';
 import { useUI } from '../../context/UIContext';
-import { extractErrorMessage } from '../../services/api';
+import { extractErrorMessage, isUnauthorizedError } from '../../services/api';
 import { checkoutService, type AddressInputPayload } from '../../services/checkout.service';
 import type { Address, BreadcrumbItem, CartItem } from '../../types/user.types';
 import { FALLBACK_BOOK_IMAGE, formatCurrency, resolveImageUrl } from '../../utils/formatters';
@@ -39,7 +39,11 @@ export function CheckoutPage() {
       setChosenAddressId(res.selectedAddress?._id ?? res.addresses?.[0]?._id ?? '');
       setBreadcrumbs(res.breadcrumbs ?? []);
     } catch (err) {
-      showToast(extractErrorMessage(err, 'Failed to load checkout'), 'error');
+      if (isUnauthorizedError(err)) {
+        navigate('/login', { replace: true });
+      } else {
+        showToast(extractErrorMessage(err, 'Failed to load checkout'), 'error');
+      }
     } finally {
       setLoading(false);
     }
@@ -50,7 +54,7 @@ export function CheckoutPage() {
   }, [loadCheckout]);
 
   const handleQtyChange = async (productId: string, nextQty: number, stock: number) => {
-    if (nextQty < 1 || nextQty > Math.min(stock, 5)) return;
+    if (nextQty < 1 || nextQty > Math.min(stock, 10)) return;
     try {
       const res = await checkoutService.updateQuantity(productId, nextQty);
       if (!res.success) {
@@ -220,7 +224,7 @@ export function CheckoutPage() {
                         <span className="px-2.5 py-1 text-xs font-bold">{item.quantity}</span>
                         <button
                           type="button"
-                          disabled={item.quantity >= Math.min(item.stock, 5)}
+                          disabled={item.quantity >= Math.min(item.stock, 10)}
                           onClick={() =>
                             void handleQtyChange(item._id, item.quantity + 1, item.stock)
                           }

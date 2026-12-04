@@ -54,8 +54,11 @@ export function OrdersPage() {
     else setSearchParams({});
   };
 
+  const isPaymentFailed = (order: Order): boolean =>
+    order.paymentStatus?.toLowerCase() === 'failed';
+
   const getBadgeStyle = (order: Order): string => {
-    if (order.paymentStatus === 'FAILED') return 'bg-red-100 text-red-700';
+    if (isPaymentFailed(order)) return 'bg-red-100 text-red-700';
     if (order.status === 'cancelled') return 'bg-red-100 text-red-700';
     if (order.status === 'completed') return 'bg-emerald-100 text-emerald-700';
     return 'bg-indigo-100 text-indigo-700';
@@ -139,7 +142,7 @@ export function OrdersPage() {
                     <span
                       className={`px-3 py-1 rounded-full text-xs font-bold uppercase ${getBadgeStyle(order)}`}
                     >
-                      {order.paymentStatus === 'FAILED' ? 'Payment Failed' : order.status}
+                      {isPaymentFailed(order) ? 'Payment Failed (Retry)' : order.status}
                     </span>
                     <i className="fas fa-chevron-right text-gray-400 text-xs" />
                   </div>

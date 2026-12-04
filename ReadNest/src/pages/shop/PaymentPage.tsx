@@ -7,7 +7,8 @@ import { MainLayout } from '../../components/layout/MainLayout';
 import { useUI } from '../../context/UIContext';
 import { setUser } from '../../features/auth/authSlice';
 import { setCartCount } from '../../features/cart/cartSlice';
-import { extractErrorMessage } from '../../services/api';
+import axios from 'axios';
+import { extractErrorMessage, isUnauthorizedError } from '../../services/api';
 import { paymentService, type PaymentPageResponse } from '../../services/payment.service';
 import { walletService } from '../../services/wallet.service';
 import { formatCurrency } from '../../utils/formatters';
@@ -48,8 +49,12 @@ export function PaymentPage() {
       dispatch(setUser(res.user ?? null));
       dispatch(setCartCount(res.cartCount ?? 0));
     } catch (err) {
-      showToast(extractErrorMessage(err, 'Unable to load payment page'), 'error');
-      navigate('/cart', { replace: true });
+      if (isUnauthorizedError(err)) {
+        navigate('/login', { replace: true });
+      } else {
+        showToast(extractErrorMessage(err, 'Unable to load payment page'), 'error');
+        navigate('/cart', { replace: true });
+      }
     } finally {
       setLoading(false);
     }
@@ -190,6 +195,13 @@ export function PaymentPage() {
 
       rzp.open();
     } catch (err) {
+      if (axios.isAxiosError(err)) {
+        const redirectTo = (err.response?.data as { redirectTo?: string } | undefined)?.redirectTo;
+        if (redirectTo) {
+          navigate(redirectTo);
+          return;
+        }
+      }
       showToast(extractErrorMessage(err, 'Payment could not be completed'), 'error');
     } finally {
       setProcessing(false);

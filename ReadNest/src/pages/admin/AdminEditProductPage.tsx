@@ -68,10 +68,19 @@ export function AdminEditProductPage() {
         setRegularPrice(String(p.regularPrice ?? ''));
         setStock(String(p.stock ?? 0));
         setExistingImages(p.productImage ?? []);
-        setIsOffer(p.offer?.isOffer ? 'true' : 'false');
-        setDiscountValue(p.offer?.discountValue ? String(p.offer.discountValue) : '');
-        setStartDate(toDateInputValue(p.offer?.startDate));
-        setEndDate(toDateInputValue(p.offer?.endDate));
+        const rawOffer = p.offer;
+        const offerObj = rawOffer && typeof rawOffer === 'object' ? rawOffer : null;
+        const legacyOfferPct = typeof rawOffer === 'number' ? rawOffer : 0;
+        setIsOffer(offerObj?.isOffer || legacyOfferPct > 0 ? 'true' : 'false');
+        setDiscountValue(
+          offerObj?.discountValue
+            ? String(offerObj.discountValue)
+            : legacyOfferPct > 0
+              ? String(legacyOfferPct)
+              : '',
+        );
+        setStartDate(toDateInputValue(offerObj?.startDate ?? p.offerStart));
+        setEndDate(toDateInputValue(offerObj?.endDate ?? p.offerEnd));
       })
       .catch(() => {
         if (active) navigate('/admin/products', { replace: true });

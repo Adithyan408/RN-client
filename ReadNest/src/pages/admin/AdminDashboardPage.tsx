@@ -22,11 +22,14 @@ export function AdminDashboardPage() {
   const end = searchParams.get('end') || '';
   const page = Number(searchParams.get('page')) || 1;
 
+  const [selectedFilter, setSelectedFilter] = useState(filter);
   const [startInput, setStartInput] = useState(start);
   const [endInput, setEndInput] = useState(end);
   const [data, setData] = useState<AdminDashboardResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const startDateInputRef = useRef<HTMLInputElement | null>(null);
+  const endDateInputRef = useRef<HTMLInputElement | null>(null);
   const doughnutCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const salesCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -107,23 +110,85 @@ export function AdminDashboardPage() {
     };
   }, [data]);
 
-  const handleFilterChange = (nextFilter: string) => {
+  const applyFilterParams = (nextFilter: string, nextStart: string, nextEnd: string) => {
     const next = new URLSearchParams();
     next.set('filter', nextFilter);
     if (nextFilter === 'custom') {
-      if (startInput) next.set('start', startInput);
-      if (endInput) next.set('end', endInput);
+      if (nextStart) next.set('start', nextStart);
+      if (nextEnd) next.set('end', nextEnd);
     }
     setSearchParams(next);
   };
 
+  const handleFilterChange = (nextFilter: string) => {
+    setSelectedFilter(nextFilter);
+    if (nextFilter !== 'custom') {
+      setStartInput('');
+      setEndInput('');
+      applyFilterParams(nextFilter, '', '');
+      return;
+    }
+
+    if (startInput && endInput) {
+      if (startInput > endInput) {
+        showToast('Start date cannot be later than end date', 'error');
+        return;
+      }
+      applyFilterParams('custom', startInput, endInput);
+      return;
+    }
+
+    setTimeout(() => {
+      if (!startInput) {
+        startDateInputRef.current?.focus();
+      } else {
+        endDateInputRef.current?.focus();
+      }
+    }, 0);
+  };
+
+  const handleDateChange = (field: 'start' | 'end', value: string) => {
+    const nextStart = field === 'start' ? value : startInput;
+    const nextEnd = field === 'end' ? value : endInput;
+
+    setSelectedFilter('custom');
+    if (field === 'start') {
+      setStartInput(value);
+    } else {
+      setEndInput(value);
+    }
+
+    if (nextStart && nextEnd) {
+      if (nextStart > nextEnd) {
+        showToast('Start date cannot be later than end date', 'error');
+        return;
+      }
+      applyFilterParams('custom', nextStart, nextEnd);
+    }
+  };
+
+  const validateCustomRangeForAction = (): boolean => {
+    if (selectedFilter !== 'custom') return true;
+    if (!startInput || !endInput) {
+      showToast('Please choose both Start Date and End Date for Custom Range', 'error');
+      if (!startInput) {
+        startDateInputRef.current?.focus();
+      } else {
+        endDateInputRef.current?.focus();
+      }
+      return false;
+    }
+    if (startInput > endInput) {
+      showToast('Start date cannot be later than end date', 'error');
+      return false;
+    }
+    return true;
+  };
+
   const handleRefreshSubmit = (e: FormEvent) => {
     e.preventDefault();
-    const next = new URLSearchParams();
-    next.set('filter', filter);
-    if (startInput) next.set('start', startInput);
-    if (endInput) next.set('end', endInput);
-    setSearchParams(next);
+    if (!validateCustomRangeForAction()) return;
+    applyFilterParams(selectedFilter, startInput, endInput);
   };
 
   return (
@@ -263,7 +328,16 @@ export function AdminDashboardPage() {
               </div>
               <div className="flex gap-3">
                 <a
-                  href={adminService.getSalesReportPdfUrl({ filter, start, end })}
+                  href={adminService.getSalesReportPdfUrl({
+                    filter: selectedFilter,
+                    start: selectedFilter === 'custom' ? startInput : undefined,
+                    end: selectedFilter === 'custom' ? endInput : undefined,
+                  })}
+                  onClick={(e) => {
+                    if (!validateCustomRangeForAction()) {
+                      e.preventDefault();
+                    }
+                  }}
                   target="_blank"
                   rel="noreferrer"
                   className="bg-rose-50 text-rose-600 px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-rose-600 hover:text-white transition-all shadow-sm"
@@ -271,7 +345,16 @@ export function AdminDashboardPage() {
                   Export PDF
                 </a>
                 <a
-                  href={adminService.getSalesReportExcelUrl({ filter, start, end })}
+                  href={adminService.getSalesReportExcelUrl({
+                    filter: selectedFilter,
+                    start: selectedFilter === 'custom' ? startInput : undefined,
+                    end: selectedFilter === 'custom' ? endInput : undefined,
+                  })}
+                  onClick={(e) => {
+                    if (!validateCustomRangeForAction()) {
+                      e.preventDefault();
+                    }
+                  }}
                   target="_blank"
                   rel="noreferrer"
                   className="bg-emerald-50 text-emerald-600 px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-emerald-600 hover:text-white transition-all shadow-sm"
@@ -283,54 +366,76 @@ export function AdminDashboardPage() {
 
             <form
               onSubmit={handleRefreshSubmit}
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10 p-6 bg-gray-50 rounded-3xl border border-gray-100"
+              className="mb-10 p-6 bg-gray-50 rounded-3xl border border-gray-100 space-y-3"
             >
-              <div className="space-y-1">
-                <label className="text-[9px] font-black text-gray-400 uppercase ml-1">
-                  Period
-                </label>
-                <select
-                  value={filter}
-                  onChange={(e) => handleFilterChange(e.target.value)}
-                  className="w-full bg-white rounded-xl p-3 font-bold text-xs text-gray-700 outline-none focus:ring-2 focus:ring-indigo-500"
-                >
-                  <option value="today">Today</option>
-                  <option value="week">Last 7 Days</option>
-                  <option value="month">This Month</option>
-                  <option value="year">This Year</option>
-                  <option value="custom">Custom Range</option>
-                </select>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="space-y-1">
+                  <label className="text-[9px] font-black text-gray-400 uppercase ml-1">
+                    Period
+                  </label>
+                  <select
+                    value={selectedFilter}
+                    onChange={(e) => handleFilterChange(e.target.value)}
+                    className="w-full bg-white rounded-xl p-3 font-bold text-xs text-gray-700 outline-none focus:ring-2 focus:ring-indigo-500 border border-gray-200"
+                  >
+                    <option value="today">Today</option>
+                    <option value="week">Last 7 Days</option>
+                    <option value="month">This Month</option>
+                    <option value="year">This Year</option>
+                    <option value="custom">Custom Range</option>
+                  </select>
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[9px] font-black text-gray-400 uppercase ml-1">
+                    Start Date {selectedFilter === 'custom' && <span className="text-rose-500">*</span>}
+                  </label>
+                  <input
+                    ref={startDateInputRef}
+                    type="date"
+                    value={startInput}
+                    max={endInput || undefined}
+                    required={selectedFilter === 'custom'}
+                    onChange={(e) => handleDateChange('start', e.target.value)}
+                    className={`w-full bg-white rounded-xl p-3 font-bold text-xs text-gray-700 outline-none border transition ${
+                      selectedFilter === 'custom' && !startInput
+                        ? 'border-indigo-400 ring-2 ring-indigo-100'
+                        : 'border-gray-200 focus:ring-2 focus:ring-indigo-500'
+                    }`}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[9px] font-black text-gray-400 uppercase ml-1">
+                    End Date {selectedFilter === 'custom' && <span className="text-rose-500">*</span>}
+                  </label>
+                  <input
+                    ref={endDateInputRef}
+                    type="date"
+                    value={endInput}
+                    min={startInput || undefined}
+                    required={selectedFilter === 'custom'}
+                    onChange={(e) => handleDateChange('end', e.target.value)}
+                    className={`w-full bg-white rounded-xl p-3 font-bold text-xs text-gray-700 outline-none border transition ${
+                      selectedFilter === 'custom' && !endInput
+                        ? 'border-indigo-400 ring-2 ring-indigo-100'
+                        : 'border-gray-200 focus:ring-2 focus:ring-indigo-500'
+                    }`}
+                  />
+                </div>
+                <div className="flex items-end">
+                  <button
+                    type="submit"
+                    className="w-full bg-indigo-600 text-white py-3.5 rounded-xl font-black text-[10px] uppercase tracking-widest shadow-lg hover:bg-indigo-700 transition cursor-pointer"
+                  >
+                    Refresh Data
+                  </button>
+                </div>
               </div>
-              <div className="space-y-1">
-                <label className="text-[9px] font-black text-gray-400 uppercase ml-1">
-                  Start Date
-                </label>
-                <input
-                  type="date"
-                  value={startInput}
-                  onChange={(e) => setStartInput(e.target.value)}
-                  className="w-full bg-white rounded-xl p-3 font-bold text-xs text-gray-700 outline-none"
-                />
-              </div>
-              <div className="space-y-1">
-                <label className="text-[9px] font-black text-gray-400 uppercase ml-1">
-                  End Date
-                </label>
-                <input
-                  type="date"
-                  value={endInput}
-                  onChange={(e) => setEndInput(e.target.value)}
-                  className="w-full bg-white rounded-xl p-3 font-bold text-xs text-gray-700 outline-none"
-                />
-              </div>
-              <div className="flex items-end">
-                <button
-                  type="submit"
-                  className="w-full bg-indigo-600 text-white py-3.5 rounded-xl font-black text-[10px] uppercase tracking-widest shadow-lg hover:bg-indigo-700 transition cursor-pointer"
-                >
-                  Refresh Data
-                </button>
-              </div>
+
+              {selectedFilter === 'custom' && (!startInput || !endInput) && (
+                <p className="text-xs font-semibold text-indigo-600 ml-1">
+                  Custom range selected — please choose both Start Date and End Date to filter and export reports.
+                </p>
+              )}
             </form>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

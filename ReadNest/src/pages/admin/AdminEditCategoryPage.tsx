@@ -36,12 +36,19 @@ export function AdminEditCategoryPage() {
       .then((res) => {
         if (!active || !res.category) return;
         setCategoryName(res.category.categoryName || '');
-        setIsOffer(res.category.offer?.isOffer ? 'true' : 'false');
+        const rawOffer = res.category.offer;
+        const offerObj = rawOffer && typeof rawOffer === 'object' ? rawOffer : null;
+        const legacyOfferPct = typeof rawOffer === 'number' ? rawOffer : 0;
+        setIsOffer(offerObj?.isOffer || legacyOfferPct > 0 ? 'true' : 'false');
         setDiscountValue(
-          res.category.offer?.discountValue ? String(res.category.offer.discountValue) : '',
+          offerObj?.discountValue
+            ? String(offerObj.discountValue)
+            : legacyOfferPct > 0
+              ? String(legacyOfferPct)
+              : '',
         );
-        setStartDate(toDateInputValue(res.category.offer?.startDate));
-        setEndDate(toDateInputValue(res.category.offer?.endDate));
+        setStartDate(toDateInputValue(offerObj?.startDate ?? res.category.offerStart));
+        setEndDate(toDateInputValue(offerObj?.endDate ?? res.category.offerEnd));
         setBreadcrumbs(res.breadcrumbs ?? []);
       })
       .catch(() => {

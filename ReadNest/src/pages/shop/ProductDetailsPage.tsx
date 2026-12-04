@@ -14,6 +14,7 @@ import { productService } from '../../services/product.service';
 import { wishlistService } from '../../services/wishlist.service';
 import type { ProductDetailsResponse } from '../../types/book.types';
 import { FALLBACK_BOOK_IMAGE, formatCurrency, resolveImageUrl } from '../../utils/formatters';
+import { getEffectiveOfferPricing } from '../../utils/offer';
 
 export function ProductDetailsPage() {
   const navigate = useNavigate();
@@ -133,6 +134,7 @@ export function ProductDetailsPage() {
   const isUnlisted = isProductListed === false || isCategoryListed === false;
   const isDisabled = isOutOfStock || isUnlisted || addingToCart;
   const images = product.productImage?.length ? product.productImage : [FALLBACK_BOOK_IMAGE];
+  const { hasOffer, bestDiscount, offerPrice } = getEffectiveOfferPricing(product);
 
   return (
     <MainLayout>
@@ -254,17 +256,17 @@ export function ProductDetailsPage() {
                       Out of Stock
                     </span>
                   </>
-                ) : product.offerPrice && product.offerPrice < product.regularPrice ? (
+                ) : hasOffer && offerPrice !== null ? (
                   <>
-                    <span className="text-4xl font-black text-gray-900">
-                      {formatCurrency(product.offerPrice)}
+                    <span className="text-4xl font-extrabold text-red-600">
+                      {formatCurrency(offerPrice)}
                     </span>
                     <span className="text-xl text-gray-400 line-through ml-2">
                       {formatCurrency(product.regularPrice)}
                     </span>
-                    {product.bestDiscount && (
+                    {bestDiscount > 0 && (
                       <span className="bg-green-100 text-green-700 px-3 py-1 rounded-lg text-xs font-black ml-2">
-                        {product.bestDiscount}% OFF
+                        {bestDiscount}% OFF
                       </span>
                     )}
                   </>
@@ -312,28 +314,44 @@ export function ProductDetailsPage() {
           <div className="mt-16 bg-white p-6 lg:p-10 rounded-3xl shadow-sm border border-gray-100">
             <h2 className="text-2xl font-black text-gray-900 mb-8">You might also like</h2>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 lg:gap-8">
-              {similarProducts.slice(0, 4).map((similar) => (
-                <button
-                  key={similar._id}
-                  type="button"
-                  onClick={() => navigate(`/product?id=${similar._id}`)}
-                  className="group cursor-pointer text-left"
-                >
-                  <div className="aspect-[2/3] bg-gray-50 rounded-xl overflow-hidden mb-3 border border-gray-100 p-4 flex items-center justify-center">
-                    <img
-                      src={resolveImageUrl(similar.productImage?.[0])}
-                      alt={similar.productName}
-                      className="max-h-full max-w-full object-contain group-hover:scale-110 transition duration-500"
-                    />
-                  </div>
-                  <h4 className="font-bold text-gray-800 text-xs sm:text-sm line-clamp-1">
-                    {similar.productName}
-                  </h4>
-                  <p className="text-blue-600 font-black text-sm mt-1">
-                    {formatCurrency(similar.offerPrice || similar.regularPrice)}
-                  </p>
-                </button>
-              ))}
+              {similarProducts.slice(0, 4).map((similar) => {
+                const simPricing = getEffectiveOfferPricing(similar);
+                return (
+                  <button
+                    key={similar._id}
+                    type="button"
+                    onClick={() => navigate(`/product?id=${similar._id}`)}
+                    className="group cursor-pointer text-left"
+                  >
+                    <div className="aspect-[2/3] bg-gray-50 rounded-xl overflow-hidden mb-3 border border-gray-100 p-4 flex items-center justify-center">
+                      <img
+                        src={resolveImageUrl(similar.productImage?.[0])}
+                        alt={similar.productName}
+                        className="max-h-full max-w-full object-contain group-hover:scale-110 transition duration-500"
+                      />
+                    </div>
+                    <h4 className="font-bold text-gray-800 text-xs sm:text-sm line-clamp-1">
+                      {similar.productName}
+                    </h4>
+                    <div className="mt-1 flex items-center gap-2">
+                      {simPricing.hasOffer && simPricing.offerPrice !== null ? (
+                        <>
+                          <span className="text-xs text-gray-400 line-through">
+                            {formatCurrency(similar.regularPrice)}
+                          </span>
+                          <span className="text-red-600 font-bold text-sm">
+                            {formatCurrency(simPricing.offerPrice)}
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-blue-600 font-black text-sm">
+                          {formatCurrency(similar.regularPrice)}
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}

@@ -167,6 +167,7 @@ export function HomePage() {
   };
 
   const categories = data?.categories ?? [];
+  const categoryMap = new Map(categories.map((cat) => [cat.categoryName, cat]));
   const languages = data?.languages ?? [];
   const products = data?.products ?? [];
   const showHomeBanner = Boolean(data?.isHome && data?.homeBanner);
@@ -355,6 +356,7 @@ export function HomePage() {
                     <BookCard
                       key={product._id}
                       product={product}
+                      category={categoryMap.get(product.category)}
                       isWishlisted={wishlistIds.includes(product._id)}
                       onToggleWishlist={(id) => void handleWishlistToggle(id)}
                       linkQuery={data?.baseQuery ?? ''}
@@ -370,6 +372,7 @@ export function HomePage() {
                         <BookCard
                           key={product._id}
                           product={product}
+                          category={categoryMap.get(product.category)}
                           isWishlisted={wishlistIds.includes(product._id)}
                           onToggleWishlist={(id) => void handleWishlistToggle(id)}
                           linkQuery={data?.baseQuery ?? ''}
