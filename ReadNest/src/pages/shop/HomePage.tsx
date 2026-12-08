@@ -180,9 +180,8 @@ export function HomePage() {
           <button
             type="button"
             onClick={() => handleCategorySelect('')}
-            className={`px-4 py-2 rounded-full text-xs font-bold cursor-pointer ${
-              !selectedCategory ? 'bg-indigo-600 text-white' : 'bg-gray-200 text-gray-800'
-            }`}
+            className={`px-4 py-2 rounded-full text-xs font-bold cursor-pointer ${!selectedCategory ? 'bg-indigo-600 text-white' : 'bg-gray-200 text-gray-800'
+              }`}
           >
             All
           </button>
@@ -191,11 +190,10 @@ export function HomePage() {
               key={cat._id}
               type="button"
               onClick={() => handleCategorySelect(cat.categoryName)}
-              className={`px-4 py-2 rounded-full text-xs font-bold cursor-pointer ${
-                selectedCategory === cat.categoryName
+              className={`px-4 py-2 rounded-full text-xs font-bold cursor-pointer ${selectedCategory === cat.categoryName
                   ? 'bg-indigo-600 text-white'
                   : 'bg-gray-200 text-gray-800'
-              }`}
+                }`}
             >
               {cat.categoryName}
             </button>
@@ -259,116 +257,98 @@ export function HomePage() {
       <div className="max-w-7xl mx-auto px-4 py-6">
         <div className="flex flex-col lg:flex-row gap-6">
           {/* Desktop Filter Sidebar */}
-          <aside className="hidden lg:block w-64 shrink-0">
-            <div className="bg-white p-6 rounded-lg shadow-sm space-y-8">
-              <div>
-                <h3 className="font-semibold mb-3">Categories</h3>
-                <ul className="space-y-2 text-sm">
-                  <li>
-                    <button
-                      type="button"
-                      onClick={() => handleCategorySelect('')}
-                      className={`text-left cursor-pointer hover:text-indigo-600 ${
-                        !selectedCategory ? 'text-indigo-600 font-bold' : 'text-gray-700'
-                      }`}
-                    >
-                      All Books
-                    </button>
-                  </li>
-                  {categories.map((cat) => (
-                    <li key={cat._id}>
-                      <button
-                        type="button"
-                        onClick={() => handleCategorySelect(cat.categoryName)}
-                        className={`text-left cursor-pointer hover:text-indigo-600 ${
-                          selectedCategory === cat.categoryName
-                            ? 'text-indigo-600 font-bold'
-                            : 'text-gray-700'
-                        }`}
-                      >
-                        {cat.categoryName}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div>
-                <h3 className="font-semibold mb-3">Language</h3>
-                <div className="space-y-2">
-                  {languages.map((lang) => (
-                    <label key={lang} className="flex items-center gap-2 text-sm cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={selectedLanguages.includes(lang)}
-                        onChange={() => handleLanguageToggle(lang)}
-                      />
-                      <span>{lang}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <h3 className="font-semibold mb-3">Price</h3>
-                <form onSubmit={handlePriceApply} className="space-y-3">
-                  <div className="flex gap-2">
-                    <input
-                      type="number"
-                      placeholder="Min"
-                      value={minInput}
-                      onChange={(e) => setMinInput(e.target.value)}
-                      className="w-full border rounded px-3 py-2 text-sm"
-                    />
-                    <input
-                      type="number"
-                      placeholder="Max"
-                      value={maxInput}
-                      onChange={(e) => setMaxInput(e.target.value)}
-                      className="w-full border rounded px-3 py-2 text-sm"
-                    />
+              <aside className="hidden lg:block w-64 shrink-0 lg:sticky lg:top-24 lg:self-start">
+                <div className="bg-white p-6 rounded-lg shadow-sm space-y-8 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto no-scrollbar">
+                  <div>
+                    <h3 className="font-semibold mb-3">Categories</h3>
+                    <ul className="space-y-2 text-sm">
+                      <li>
+                        <button
+                          type="button"
+                          onClick={() => handleCategorySelect('')}
+                          className={`text-left cursor-pointer hover:text-indigo-600 ${!selectedCategory ? 'text-indigo-600 font-bold' : 'text-gray-700'
+                            }`}
+                        >
+                          All Books
+                        </button>
+                      </li>
+                      {categories.map((cat) => (
+                        <li key={cat._id}>
+                          <button
+                            type="button"
+                            onClick={() => handleCategorySelect(cat.categoryName)}
+                            className={`text-left cursor-pointer hover:text-indigo-600 ${selectedCategory === cat.categoryName
+                                ? 'text-indigo-600 font-bold'
+                                : 'text-gray-700'
+                              }`}
+                          >
+                            {cat.categoryName}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                  {priceError && <p className="text-xs text-red-600">{priceError}</p>}
-                  <button
-                    type="submit"
-                    className="w-full py-2 bg-indigo-600 text-white rounded-lg text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
-                  >
-                    Apply
-                  </button>
-                </form>
-              </div>
-            </div>
-          </aside>
 
-          {/* Products Area */}
-          <main className="flex-1">
-            {loading ? (
-              <LoadingSpinner message="Loading books..." />
-            ) : products.length === 0 ? (
-              <EmptyState
-                title="No books found"
-                description="Try adjusting filters or check back later."
-              />
-            ) : (
-              <>
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-                  {(showHomeBanner ? products.slice(0, 8) : products).map((product) => (
-                    <BookCard
-                      key={product._id}
-                      product={product}
-                      category={categoryMap.get(product.category)}
-                      isWishlisted={wishlistIds.includes(product._id)}
-                      onToggleWishlist={(id) => void handleWishlistToggle(id)}
-                      linkQuery={data?.baseQuery ?? ''}
-                    />
-                  ))}
+                  <div>
+                    <h3 className="font-semibold mb-3">Language</h3>
+                    <div className="space-y-2">
+                      {languages.map((lang) => (
+                        <label key={lang} className="flex items-center gap-2 text-sm cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={selectedLanguages.includes(lang)}
+                            onChange={() => handleLanguageToggle(lang)}
+                          />
+                          <span>{lang}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <h3 className="font-semibold mb-3">Price</h3>
+                    <form onSubmit={handlePriceApply} className="space-y-3">
+                      <div className="flex gap-2">
+                        <input
+                          type="number"
+                          placeholder="Min"
+                          value={minInput}
+                          onChange={(e) => setMinInput(e.target.value)}
+                          className="w-full border rounded px-3 py-2 text-sm"
+                        />
+                        <input
+                          type="number"
+                          placeholder="Max"
+                          value={maxInput}
+                          onChange={(e) => setMaxInput(e.target.value)}
+                          className="w-full border rounded px-3 py-2 text-sm"
+                        />
+                      </div>
+                      {priceError && <p className="text-xs text-red-600">{priceError}</p>}
+                      <button
+                        type="submit"
+                        className="w-full py-2 bg-indigo-600 text-white rounded-lg text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
+                      >
+                        Apply
+                      </button>
+                    </form>
+                  </div>
                 </div>
+              </aside>
 
-                {showHomeBanner && products.length > 8 && (
+              {/* Products Area */}
+              <main className="flex-1">
+                {loading ? (
+                  <LoadingSpinner message="Loading books..." />
+                ) : products.length === 0 ? (
+                  <EmptyState
+                    title="No books found"
+                    description="Try adjusting filters or check back later."
+                  />
+                ) : (
                   <>
-                    <PromotionalBanner imageSrc={data?.homeBanner} />
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-                      {products.slice(8).map((product) => (
+                      {(showHomeBanner ? products.slice(0, 8) : products).map((product) => (
                         <BookCard
                           key={product._id}
                           product={product}
@@ -379,19 +359,35 @@ export function HomePage() {
                         />
                       ))}
                     </div>
+
+                    {showHomeBanner && products.length > 8 && (
+                      <>
+                        <PromotionalBanner imageSrc={data?.homeBanner} />
+                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+                          {products.slice(8).map((product) => (
+                            <BookCard
+                              key={product._id}
+                              product={product}
+                              category={categoryMap.get(product.category)}
+                              isWishlisted={wishlistIds.includes(product._id)}
+                              onToggleWishlist={(id) => void handleWishlistToggle(id)}
+                              linkQuery={data?.baseQuery ?? ''}
+                            />
+                          ))}
+                        </div>
+                      </>
+                    )}
+
+                    <Pagination
+                      currentPage={data?.currentPage ?? 1}
+                      totalPages={data?.totalPages ?? 1}
+                      onPageChange={handlePageChange}
+                    />
                   </>
                 )}
-
-                <Pagination
-                  currentPage={data?.currentPage ?? 1}
-                  totalPages={data?.totalPages ?? 1}
-                  onPageChange={handlePageChange}
-                />
-              </>
-            )}
-          </main>
+              </main>
+            </div>
         </div>
-      </div>
     </MainLayout>
   );
 }

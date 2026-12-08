@@ -1,5 +1,5 @@
 export const FALLBACK_BOOK_IMAGE = '/images/placeholder.svg';
-export const BRAND_LOGO_IMAGE = '/images/logo2.svg';
+export const BRAND_LOGO_IMAGE = '/images/logo2.png';
 export const FALLBACK_BANNER_IMAGE = '/images/promo-banner.svg';
 
 export const formatCurrency = (amount: number | string | undefined | null): string => {
