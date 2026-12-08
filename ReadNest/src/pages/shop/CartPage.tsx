@@ -172,37 +172,36 @@ export function CartPage() {
           <div className="flex flex-col lg:flex-row gap-8 mt-4">
             <div className="flex-1 space-y-4">
               {cart.map((item) => (
-                <div
-                  key={item._id}
-                  className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-100 flex flex-col sm:flex-row items-start sm:items-center gap-4"
-                >
-                  <Link
-                    to={`/product?id=${item._id}`}
-                    className="w-20 h-28 bg-gray-100 rounded-xl overflow-hidden shrink-0"
-                  >
-                    <img
-                      src={resolveImageUrl(item.image, FALLBACK_BOOK_IMAGE)}
-                      alt={item.name}
-                      className="w-full h-full object-cover"
-                    />
-                  </Link>
-
-                  <div className="flex-1 min-w-0">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 bg-white rounded-2xl p-3.5 sm:p-5 shadow-sm border border-gray-100">
+                  <div className="flex items-start gap-3 sm:gap-4 flex-1 min-w-0">
                     <Link
                       to={`/product?id=${item._id}`}
-                      className="text-base font-bold text-gray-900 hover:text-indigo-600 line-clamp-1"
+                      className="w-16 h-24 sm:w-20 sm:h-28 bg-gray-100 rounded-xl overflow-hidden shrink-0"
                     >
-                      {item.name}
+                      <img
+                        src={resolveImageUrl(item.image, FALLBACK_BOOK_IMAGE)}
+                        alt={item.name}
+                        className="w-full h-full object-cover"
+                      />
                     </Link>
-                    <p className="text-sm text-gray-500 mt-1">
-                      Price: <span className="font-bold text-gray-900">{formatCurrency(item.price)}</span>
-                    </p>
-                    <p className="text-xs text-emerald-600 font-semibold mt-1">
-                      In stock ({item.stock})
-                    </p>
+
+                    <div className="flex-1 min-w-0">
+                      <Link
+                        to={`/product?id=${item._id}`}
+                        className="text-sm sm:text-base font-bold text-gray-900 hover:text-indigo-600 line-clamp-2 sm:line-clamp-1"
+                      >
+                        {item.name}
+                      </Link>
+                      <p className="text-xs sm:text-sm text-gray-500 mt-1">
+                        Price: <span className="font-bold text-gray-900">{formatCurrency(item.price)}</span>
+                      </p>
+                      <p className="text-xs text-emerald-600 font-semibold mt-1">
+                        In stock ({item.stock})
+                      </p>
+                    </div>
                   </div>
 
-                  <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end">
+                  <div className="flex items-center gap-3 sm:gap-4 w-full sm:w-auto justify-between sm:justify-end pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100">
                     <div className="flex items-center border border-gray-200 rounded-xl overflow-hidden bg-gray-50">
                       <button
                         type="button"
@@ -247,7 +246,7 @@ export function CartPage() {
             </div>
 
             <div className="w-full lg:w-96">
-              <div className="bg-white rounded-2xl p-6 shadow-md border border-gray-100 lg:sticky lg:top-24">
+              <div className="bg-white rounded-2xl p-6 shadow-md border border-gray-100 lg:sticky lg:top-[calc(var(--navbar-height,80px)+1rem)]">
                 <h2 className="text-lg font-bold text-gray-900 mb-5">Order Summary</h2>
                 <div className="space-y-3 text-sm">
                   <div className="flex justify-between text-gray-600">

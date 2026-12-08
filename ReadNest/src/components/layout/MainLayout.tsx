@@ -8,9 +8,9 @@ interface MainLayoutProps {
 
 export function MainLayout({ children }: MainLayoutProps) {
   return (
-    <div className="min-h-screen flex flex-col bg-gray-100">
+    <div className="min-h-screen flex flex-col bg-gray-100 overflow-x-clip">
       <Navbar />
-      <div className="flex-1">{children}</div>
+      <div className="flex-1 min-w-0">{children}</div>
       <Footer />
     </div>
   );

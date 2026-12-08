@@ -73,17 +73,17 @@ export function OrdersPage() {
             <p className="text-sm text-gray-500">Track shipments, returns, and invoices</p>
           </div>
 
-          <form onSubmit={handleSearch} className="flex items-center gap-2">
+          <form onSubmit={handleSearch} className="flex items-center gap-2 w-full sm:w-auto">
             <input
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search by Order ID..."
-              className="border border-gray-300 rounded-xl px-4 py-2 text-sm bg-white focus:outline-none focus:border-indigo-500"
+              className="flex-1 min-w-0 border border-gray-300 rounded-xl px-3.5 py-2 text-sm bg-white focus:outline-none focus:border-indigo-500"
             />
             <button
               type="submit"
-              className="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 cursor-pointer"
+              className="shrink-0 px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 cursor-pointer"
             >
               Search
             </button>

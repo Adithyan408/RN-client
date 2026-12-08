@@ -151,7 +151,7 @@ export function ProductDetailsPage() {
 
         <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
           {/* Left Column: Image Gallery & Add to Cart */}
-          <div className="w-full lg:w-1/2 lg:sticky lg:top-28 h-max">
+          <div className="w-full lg:w-1/2 lg:sticky lg:top-[calc(var(--navbar-height,80px)+1rem)] h-max">
             <div className="flex flex-col-reverse md:flex-row gap-4">
               <div className="flex flex-row md:flex-col gap-3 overflow-x-auto md:overflow-y-auto no-scrollbar pb-2 md:pb-0">
                 {images.map((img, index) => (
@@ -185,7 +185,7 @@ export function ProductDetailsPage() {
                 </button>
 
                 <div
-                  className="relative w-full aspect-[3/4] max-h-[500px] overflow-hidden rounded-lg"
+                  className="relative w-full aspect-[3/4] max-h-[340px] sm:max-h-[440px] lg:max-h-[500px] overflow-hidden rounded-lg"
                   onMouseMove={(e) => {
                     const rect = e.currentTarget.getBoundingClientRect();
                     const x = ((e.clientX - rect.left) / rect.width) * 100;
@@ -246,10 +246,10 @@ export function ProductDetailsPage() {
                 By {product.author || 'Unknown Author'}
               </p>
 
-              <div className="flex items-center gap-4 flex-wrap">
+              <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
                 {isOutOfStock ? (
                   <>
-                    <span className="text-3xl font-black text-gray-400 line-through">
+                    <span className="text-2xl sm:text-3xl font-black text-gray-400 line-through">
                       {formatCurrency(product.regularPrice)}
                     </span>
                     <span className="bg-red-100 text-red-600 px-4 py-1 rounded-full text-xs font-black uppercase">
@@ -258,20 +258,20 @@ export function ProductDetailsPage() {
                   </>
                 ) : hasOffer && offerPrice !== null ? (
                   <>
-                    <span className="text-4xl font-extrabold text-red-600">
+                    <span className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-red-600">
                       {formatCurrency(offerPrice)}
                     </span>
-                    <span className="text-xl text-gray-400 line-through ml-2">
+                    <span className="text-lg sm:text-xl text-gray-400 line-through">
                       {formatCurrency(product.regularPrice)}
                     </span>
                     {bestDiscount > 0 && (
-                      <span className="bg-green-100 text-green-700 px-3 py-1 rounded-lg text-xs font-black ml-2">
+                      <span className="bg-green-100 text-green-700 px-3 py-1 rounded-lg text-xs font-black">
                         {bestDiscount}% OFF
                       </span>
                     )}
                   </>
                 ) : (
-                  <span className="text-4xl font-black text-gray-900">
+                  <span className="text-2xl sm:text-3xl lg:text-4xl font-black text-gray-900">
                     {formatCurrency(product.regularPrice)}
                   </span>
                 )}
@@ -313,7 +313,7 @@ export function ProductDetailsPage() {
         {similarProducts && similarProducts.length > 0 && (
           <div className="mt-16 bg-white p-6 lg:p-10 rounded-3xl shadow-sm border border-gray-100">
             <h2 className="text-2xl font-black text-gray-900 mb-8">You might also like</h2>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 lg:gap-8">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4 lg:gap-8">
               {similarProducts.slice(0, 4).map((similar) => {
                 const simPricing = getEffectiveOfferPricing(similar);
                 return (
@@ -321,7 +321,7 @@ export function ProductDetailsPage() {
                     key={similar._id}
                     type="button"
                     onClick={() => navigate(`/product?id=${similar._id}`)}
-                    className="group cursor-pointer text-left"
+                    className="group cursor-pointer text-left flex flex-col h-full"
                   >
                     <div className="aspect-[2/3] bg-gray-50 rounded-xl overflow-hidden mb-3 border border-gray-100 p-4 flex items-center justify-center">
                       <img

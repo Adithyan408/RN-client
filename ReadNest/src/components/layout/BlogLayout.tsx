@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { blogService } from '../../services/blog.service';
 import type { BlogNotification } from '../../types/blog.types';
@@ -34,9 +34,29 @@ export function BlogLayout({
   hideSidebar = false,
 }: BlogLayoutProps) {
   const navigate = useNavigate();
+  const headerRef = useRef<HTMLElement | null>(null);
   const [unreadCount, setUnreadCount] = useState(0);
   const [notifications, setNotifications] = useState<BlogNotification[]>([]);
   const [modalOpen, setModalOpen] = useState(false);
+
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+
+    const syncHeight = () => {
+      document.documentElement.style.setProperty('--blog-header-height', `${el.offsetHeight}px`);
+    };
+
+    syncHeight();
+    const observer = new ResizeObserver(syncHeight);
+    observer.observe(el);
+    window.addEventListener('resize', syncHeight);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', syncHeight);
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -74,35 +94,36 @@ export function BlogLayout({
   };
 
   return (
-    <div className="min-h-screen bg-gray-100">
+    <div className="min-h-screen bg-gray-100 overflow-x-clip">
       {/* Main Brand Header */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link to="/" className="w-10 h-10 rounded-full overflow-hidden shrink-0">
+      <header ref={headerRef} className="bg-white border-b border-gray-200 sticky top-0 z-40">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <Link to="/" className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden shrink-0">
               <img
                 src={BRAND_LOGO_IMAGE}
                 alt="ReadNest Logo"
                 className="w-full h-full object-cover"
               />
             </Link>
-            <Link to="/" className="text-xl font-bold text-gray-900">
+            <Link to="/" className="text-lg sm:text-xl font-bold text-gray-900 whitespace-nowrap">
               ReadNest
             </Link>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <Link
               to="/"
-              className="text-sm font-medium text-gray-600 hover:text-gray-900 px-3 py-1.5 rounded-lg hover:bg-gray-100 transition"
+              className="text-xs sm:text-sm font-medium text-gray-600 hover:text-gray-900 px-2.5 sm:px-3 py-1.5 rounded-lg hover:bg-gray-100 transition whitespace-nowrap"
             >
-              Back to Store
+              <span className="sm:hidden">Store</span>
+              <span className="hidden sm:inline">Back to Store</span>
             </Link>
             <Link
               to="/account"
-              className="text-sm font-medium text-gray-600 hover:text-gray-900 px-3 py-1.5 rounded-lg hover:bg-gray-100 transition"
+              className="text-xs sm:text-sm font-medium text-gray-600 hover:text-gray-900 px-2.5 sm:px-3 py-1.5 rounded-lg hover:bg-gray-100 transition whitespace-nowrap"
             >
-              <i className="fas fa-user-circle mr-1.5" />
+              <i className="fas fa-user-circle mr-1 sm:mr-1.5" />
               Account
             </Link>
           </div>
@@ -111,7 +132,7 @@ export function BlogLayout({
         {/* Sticky Subheader */}
         <div className="border-t border-gray-100 bg-white/95 backdrop-blur px-4 py-2.5">
           <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3 order-2 sm:order-3">
               {showBackButton && (
                 <button
                   type="button"
@@ -126,7 +147,7 @@ export function BlogLayout({
             </div>
 
             {showSearch && onSearchChange && (
-              <div className="relative flex-1 max-w-md">
+              <div className="relative order-3 sm:order-2 w-full sm:w-auto sm:flex-1 sm:max-w-md">
                 <input
                   type="text"
                   value={searchQuery}
@@ -147,7 +168,7 @@ export function BlogLayout({
               </div>
             )}
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3 order-2 sm:order-3">
               <Link
                 to="/blog/addBlog"
                 className="px-4 py-2 rounded-full bg-gray-900 text-white text-xs sm:text-sm font-semibold hover:bg-gray-800 transition flex items-center gap-2"
@@ -175,12 +196,12 @@ export function BlogLayout({
       </header>
 
       {!hideSidebar && (
-        <aside className="sticky top-[116px] w-full bg-white/80 backdrop-blur border-b border-gray-200 px-4 py-3 z-30 lg:fixed lg:top-[116px] lg:left-0 lg:w-60 lg:h-[calc(100vh-116px)] lg:border-r lg:border-b-0 lg:px-6 lg:py-8">
+        <aside className="sticky top-[var(--blog-header-height,116px)] w-full bg-white/95 backdrop-blur border-b border-gray-200 px-3 sm:px-4 py-2.5 sm:py-3 z-30 lg:fixed lg:top-[var(--blog-header-height,116px)] lg:left-0 lg:w-60 lg:h-[calc(100vh-var(--blog-header-height,116px))] lg:border-r lg:border-b-0 lg:px-6 lg:py-8">
           <h3 className="hidden lg:block text-xs font-semibold text-gray-400 uppercase mb-6 tracking-wider">
             Explore
           </h3>
 
-          <nav className="flex flex-row lg:flex-col space-x-2 lg:space-x-0 lg:space-y-1 overflow-x-auto lg:overflow-x-hidden no-scrollbar">
+          <nav className="flex flex-row lg:flex-col gap-2 lg:gap-0 lg:space-y-1 overflow-x-auto lg:overflow-x-hidden no-scrollbar">
             {blogLinks.map((item) => (
               <NavLink
                 key={item.to}
@@ -203,7 +224,7 @@ export function BlogLayout({
         </aside>
       )}
 
-      <main className={`p-4 sm:p-6 ${hideSidebar ? 'max-w-4xl mx-auto' : 'lg:ml-60'}`}>
+      <main className={`p-3 sm:p-6 min-w-0 ${hideSidebar ? 'max-w-4xl mx-auto' : 'lg:ml-60'}`}>
         {children}
       </main>
 

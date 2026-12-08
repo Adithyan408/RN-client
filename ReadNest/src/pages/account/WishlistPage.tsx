@@ -162,62 +162,64 @@ export function WishlistPage() {
               {wishlist.map((item) => (
                 <div
                   key={item._id}
-                  className="item-card bg-white rounded-2xl p-4 sm:p-5 border border-gray-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center gap-4"
+                  className="item-card bg-white rounded-2xl p-3.5 sm:p-5 border border-gray-200 shadow-sm flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4"
                 >
-                  <Link
-                    to={`/product?id=${item._id}`}
-                    className="w-20 h-28 rounded-xl overflow-hidden bg-gray-100 shrink-0"
-                  >
-                    <img
-                      src={resolveImageUrl(item.productImage?.[0], FALLBACK_BOOK_IMAGE)}
-                      alt={item.productName}
-                      className="w-full h-full object-cover"
-                    />
-                  </Link>
-
-                  <div className="flex-1 min-w-0">
+                  <div className="flex items-start gap-3 sm:gap-4 flex-1 min-w-0">
                     <Link
                       to={`/product?id=${item._id}`}
-                      className="font-bold text-gray-900 hover:text-indigo-600 line-clamp-1"
+                      className="w-16 h-24 sm:w-20 sm:h-28 rounded-xl overflow-hidden bg-gray-100 shrink-0"
                     >
-                      {item.productName}
+                      <img
+                        src={resolveImageUrl(item.productImage?.[0], FALLBACK_BOOK_IMAGE)}
+                        alt={item.productName}
+                        className="w-full h-full object-cover"
+                      />
                     </Link>
 
-                    <div className="flex items-center gap-2 mt-1">
-                      {item.offerPrice > 0 && item.offerPrice < item.regularPrice ? (
-                        <>
-                          <span className="text-xs text-gray-400 line-through">
+                    <div className="flex-1 min-w-0">
+                      <Link
+                        to={`/product?id=${item._id}`}
+                        className="text-sm sm:text-base font-bold text-gray-900 hover:text-indigo-600 line-clamp-2 sm:line-clamp-1"
+                      >
+                        {item.productName}
+                      </Link>
+
+                      <div className="flex flex-wrap items-center gap-2 mt-1">
+                        {item.offerPrice > 0 && item.offerPrice < item.regularPrice ? (
+                          <>
+                            <span className="text-xs text-gray-400 line-through">
+                              {formatCurrency(item.regularPrice)}
+                            </span>
+                            <span className="font-bold text-red-600">
+                              {formatCurrency(item.offerPrice)}
+                            </span>
+                          </>
+                        ) : (
+                          <span className="font-bold text-gray-900">
                             {formatCurrency(item.regularPrice)}
                           </span>
-                          <span className="font-bold text-red-600">
-                            {formatCurrency(item.offerPrice)}
+                        )}
+                        {item.discount > 0 && (
+                          <span className="text-xs font-bold text-emerald-600">
+                            {item.discount}% OFF
                           </span>
-                        </>
-                      ) : (
-                        <span className="font-bold text-gray-900">
-                          {formatCurrency(item.regularPrice)}
-                        </span>
-                      )}
-                      {item.discount > 0 && (
-                        <span className="text-xs font-bold text-emerald-600">
-                          {item.discount}% OFF
-                        </span>
+                        )}
+                      </div>
+
+                      {!item.isAvailable && (
+                        <p className="text-xs text-red-600 font-semibold mt-1">
+                          Currently Unavailable
+                        </p>
                       )}
                     </div>
-
-                    {!item.isAvailable && (
-                      <p className="text-xs text-red-600 font-semibold mt-1">
-                        Currently Unavailable
-                      </p>
-                    )}
                   </div>
 
-                  <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+                  <div className="flex items-center gap-2 w-full sm:w-auto justify-end pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100">
                     <button
                       type="button"
                       disabled={!item.isAvailable}
                       onClick={() => void handleMoveToCart(item._id)}
-                      className="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer"
+                      className="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer"
                     >
                       Move to Cart
                     </button>
@@ -234,7 +236,7 @@ export function WishlistPage() {
             </div>
 
             <div className="w-full lg:w-80">
-              <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm space-y-4 lg:sticky lg:top-24">
+              <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm space-y-4 lg:sticky lg:top-[calc(var(--navbar-height,80px)+1rem)]">
                 <h2 className="text-lg font-bold text-gray-900">Wishlist Summary</h2>
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between text-gray-600">

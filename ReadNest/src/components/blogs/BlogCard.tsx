@@ -18,23 +18,23 @@ export function BlogCard({
   onShare,
 }: BlogCardProps) {
   return (
-    <article className="bg-white rounded-2xl border border-gray-200 p-5 sm:p-6 shadow-sm hover:shadow-md transition">
-      <div className="flex items-start justify-between gap-4 mb-3">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full bg-gray-900 text-white flex items-center justify-center font-bold text-sm">
+    <article className="bg-white rounded-xl sm:rounded-2xl border border-gray-200 p-3.5 sm:p-5 lg:p-6 shadow-sm hover:shadow-md transition min-w-0 overflow-hidden">
+      <div className="flex items-start justify-between gap-3 mb-2.5 sm:mb-3">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gray-900 text-white flex items-center justify-center font-bold text-xs sm:text-sm shrink-0">
             {(blog.author?.name || 'R').charAt(0).toUpperCase()}
           </div>
-          <div>
-            <p className="text-sm font-semibold text-gray-900">
+          <div className="min-w-0">
+            <p className="text-xs sm:text-sm font-semibold text-gray-900 truncate">
               {blog.author?.name || 'Reader'}
             </p>
-            <p className="text-xs text-gray-400">{formatDate(blog.createdAt)}</p>
+            <p className="text-[11px] sm:text-xs text-gray-400">{formatDate(blog.createdAt)}</p>
           </div>
         </div>
 
         {showStatusBadge && (
           <span
-            className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
+            className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold ${
               blog.isBlocked
                 ? 'bg-red-100 text-red-700'
                 : 'bg-emerald-100 text-emerald-700'
@@ -46,7 +46,7 @@ export function BlogCard({
       </div>
 
       <Link to={`/blogs/${blog._id}`} className="block group">
-        <h2 className="text-lg sm:text-xl font-bold text-gray-900 group-hover:text-indigo-600 transition mb-4">
+        <h2 className="text-base sm:text-lg lg:text-xl font-bold text-gray-900 group-hover:text-indigo-600 transition mb-3 line-clamp-2 sm:line-clamp-3 break-words">
           {blog.title}
         </h2>
       </Link>

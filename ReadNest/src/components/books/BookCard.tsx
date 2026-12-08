@@ -31,9 +31,9 @@ export function BookCard({
   return (
     <Link
       to={targetUrl}
-      className="bg-white rounded-xl shadow-sm hover:shadow-lg transition overflow-hidden group flex flex-col"
+      className="bg-white rounded-xl shadow-sm hover:shadow-lg transition overflow-hidden group flex flex-col h-full"
     >
-      <div className="relative aspect-[2/3] bg-gray-100 overflow-hidden">
+      <div className="relative aspect-[2/3] bg-gray-100 overflow-hidden shrink-0">
         {product.productImage && product.productImage.length > 0 ? (
           <img
             src={product.productImage[0]}
@@ -51,39 +51,39 @@ export function BookCard({
           <button
             type="button"
             onClick={handleWishlistClick}
-            className="absolute top-2 right-2 bg-white/90 backdrop-blur p-2 rounded-full shadow hover:scale-105 transition cursor-pointer"
+            className="absolute top-2 right-2 bg-white/90 backdrop-blur w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full shadow hover:scale-105 transition cursor-pointer"
             aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
           >
             {isWishlisted ? (
-              <i className="fa-solid fa-heart text-red-500" />
+              <i className="fa-solid fa-heart text-red-500 text-sm sm:text-base" />
             ) : (
-              <i className="fa-regular fa-heart text-gray-600" />
+              <i className="fa-regular fa-heart text-gray-600 text-sm sm:text-base" />
             )}
           </button>
         )}
       </div>
 
-      <div className="p-3 flex flex-col flex-1">
+      <div className="p-2.5 sm:p-3 flex flex-col flex-1">
         <span className="rating-badge w-fit mb-1">
           {product.rating || '4.5'} ★
         </span>
 
-        <h3 className="text-sm font-semibold text-gray-800 line-clamp-2 mb-1">
+        <h3 className="text-xs sm:text-sm font-semibold text-gray-800 line-clamp-2 min-h-[2.25rem] sm:min-h-[2.5rem] mb-1.5 leading-snug">
           {product.productName}
         </h3>
 
-        <div className="mt-auto">
+        <div className="mt-auto flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
           {hasOffer && offerPrice !== null ? (
             <>
               <span className="text-xs text-gray-400 line-through">
                 {formatCurrency(product.regularPrice)}
               </span>
-              <span className="ml-2 text-lg font-bold text-red-600">
+              <span className="text-base sm:text-lg font-bold text-red-600">
                 {formatCurrency(offerPrice)}
               </span>
             </>
           ) : (
-            <span className="text-lg font-bold text-gray-900">
+            <span className="text-base sm:text-lg font-bold text-gray-900">
               {formatCurrency(product.regularPrice)}
             </span>
           )}

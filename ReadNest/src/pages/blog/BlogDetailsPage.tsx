@@ -218,12 +218,12 @@ export function BlogDetailsPage() {
               )}
             </div>
 
-            <h1 className="text-2xl sm:text-4xl font-black text-gray-900 mb-6 leading-tight">
+            <h1 className="text-xl sm:text-3xl lg:text-4xl font-black text-gray-900 mb-5 sm:mb-6 leading-tight break-words">
               {data.blog.title}
             </h1>
 
             <div
-              className="prose prose-sm sm:prose max-w-none text-gray-700 leading-relaxed space-y-3"
+              className="prose prose-sm sm:prose max-w-none text-gray-700 leading-relaxed space-y-3 break-words overflow-x-auto"
               dangerouslySetInnerHTML={{
                 __html: sanitizeHtml(data.blog.content ?? ''),
               }}
