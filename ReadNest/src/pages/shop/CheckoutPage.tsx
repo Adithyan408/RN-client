@@ -127,10 +127,10 @@ export function CheckoutPage() {
         {loading ? (
           <LoadingSpinner message="Preparing checkout..." />
         ) : (
-          <div className="flex flex-col lg:flex-row gap-8 mt-4">
-            <div className="flex-1 space-y-6">
+          <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 mt-4">
+            <div className="flex-1 min-w-0 space-y-6">
               {/* Delivery Address Card */}
-              <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+              <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100">
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                   <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
                     <i className="fas fa-map-marker-alt text-indigo-600" />
@@ -194,56 +194,66 @@ export function CheckoutPage() {
               </div>
 
               {/* Review Items */}
-              <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+              <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100">
                 <h2 className="text-lg font-bold text-gray-900 mb-4">Review Items</h2>
                 <div className="divide-y divide-gray-100">
                   {cart.map((item) => (
-                    <div key={item._id} className="py-4 flex items-center gap-4">
-                      <img
-                        src={resolveImageUrl(item.image, FALLBACK_BOOK_IMAGE)}
-                        alt={item.name}
-                        className="w-16 h-20 object-cover rounded-lg bg-gray-100"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <p className="font-bold text-gray-900 text-sm truncate">{item.name}</p>
-                        <p className="text-xs text-gray-500 mt-0.5">
-                          {formatCurrency(item.price)} each
+                    <div
+                      key={item._id}
+                      className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4"
+                    >
+                      <div className="flex items-start gap-3 sm:gap-4 flex-1 min-w-0">
+                        <img
+                          src={resolveImageUrl(item.image, FALLBACK_BOOK_IMAGE)}
+                          alt={item.name}
+                          className="w-16 h-20 object-cover rounded-lg bg-gray-100 shrink-0"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <p className="font-bold text-gray-900 text-sm line-clamp-2 break-words leading-snug">
+                            {item.name}
+                          </p>
+                          <p className="text-xs text-gray-500 mt-1">
+                            {formatCurrency(item.price)} each
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100">
+                        <div className="flex items-center border border-gray-200 rounded-lg bg-gray-50 shrink-0">
+                          <button
+                            type="button"
+                            disabled={item.quantity <= 1}
+                            onClick={() =>
+                              void handleQtyChange(item._id, item.quantity - 1, item.stock)
+                            }
+                            className="px-2.5 py-1 text-sm disabled:opacity-40 cursor-pointer"
+                          >
+                            -
+                          </button>
+                          <span className="px-2.5 py-1 text-xs font-bold">{item.quantity}</span>
+                          <button
+                            type="button"
+                            disabled={item.quantity >= Math.min(item.stock, 10)}
+                            onClick={() =>
+                              void handleQtyChange(item._id, item.quantity + 1, item.stock)
+                            }
+                            className="px-2.5 py-1 text-sm disabled:opacity-40 cursor-pointer"
+                          >
+                            +
+                          </button>
+                        </div>
+                        <p className="font-bold text-gray-900 text-sm min-w-[70px] text-right shrink-0">
+                          {formatCurrency(item.price * item.quantity)}
                         </p>
                       </div>
-                      <div className="flex items-center border border-gray-200 rounded-lg bg-gray-50">
-                        <button
-                          type="button"
-                          disabled={item.quantity <= 1}
-                          onClick={() =>
-                            void handleQtyChange(item._id, item.quantity - 1, item.stock)
-                          }
-                          className="px-2.5 py-1 text-sm disabled:opacity-40 cursor-pointer"
-                        >
-                          -
-                        </button>
-                        <span className="px-2.5 py-1 text-xs font-bold">{item.quantity}</span>
-                        <button
-                          type="button"
-                          disabled={item.quantity >= Math.min(item.stock, 10)}
-                          onClick={() =>
-                            void handleQtyChange(item._id, item.quantity + 1, item.stock)
-                          }
-                          className="px-2.5 py-1 text-sm disabled:opacity-40 cursor-pointer"
-                        >
-                          +
-                        </button>
-                      </div>
-                      <p className="font-bold text-gray-900 text-sm min-w-[70px] text-right">
-                        {formatCurrency(item.price * item.quantity)}
-                      </p>
                     </div>
                   ))}
                 </div>
               </div>
             </div>
 
-            <div className="w-full lg:w-96">
-              <div className="bg-white rounded-2xl p-6 shadow-md border border-gray-100 lg:sticky lg:top-24">
+            <div className="w-full lg:w-96 shrink-0">
+              <div className="bg-white rounded-2xl p-6 shadow-md border border-gray-100 lg:sticky lg:top-[calc(var(--navbar-height,80px)+1rem)]">
                 <h2 className="text-lg font-bold text-gray-900 mb-5">Order Summary</h2>
                 <div className="space-y-3 text-sm">
                   <div className="flex justify-between text-gray-600">

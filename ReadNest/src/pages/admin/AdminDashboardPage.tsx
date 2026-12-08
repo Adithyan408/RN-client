@@ -210,16 +210,16 @@ export function AdminDashboardPage() {
               </div>
               <ul className="space-y-4">
                 {data.topProducts.map((p, idx) => (
-                  <li key={`${p.name}-${idx}`} className="flex justify-between items-center text-sm">
-                    <div className="flex items-center gap-3">
-                      <span className="w-6 h-6 flex items-center justify-center rounded-full bg-gray-50 text-[10px] font-black text-gray-400">
+                  <li key={`${p.name}-${idx}`} className="flex justify-between items-center gap-2 text-sm">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <span className="w-6 h-6 shrink-0 flex items-center justify-center rounded-full bg-gray-50 text-[10px] font-black text-gray-400">
                         {idx + 1}
                       </span>
-                      <span className="font-bold text-gray-700 truncate max-w-[150px]">
+                      <span className="font-bold text-gray-700 truncate">
                         {p.name}
                       </span>
                     </div>
-                    <span className="bg-indigo-50 text-indigo-600 px-3 py-1 rounded-lg font-black text-[10px]">
+                    <span className="bg-indigo-50 text-indigo-600 px-3 py-1 rounded-lg font-black text-[10px] shrink-0">
                       {p.sold} Sold
                     </span>
                   </li>

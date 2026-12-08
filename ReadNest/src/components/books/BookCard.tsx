@@ -20,6 +20,7 @@ export function BookCard({
   linkQuery = '',
 }: BookCardProps) {
   const { hasOffer, offerPrice } = getEffectiveOfferPricing(product, category);
+  const isOutOfStock = Number(product.stock ?? 0) <= 0;
   const handleWishlistClick = (e: MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     e.stopPropagation();
@@ -39,12 +40,20 @@ export function BookCard({
             src={product.productImage[0]}
             alt={product.productName}
             loading="lazy"
-            className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+            className={`w-full h-full object-cover group-hover:scale-105 transition duration-300 ${
+              isOutOfStock ? 'opacity-80' : ''
+            }`}
           />
         ) : (
           <div className="w-full h-full bg-gray-200 flex items-center justify-center">
             <i className="fas fa-book text-3xl text-gray-400" />
           </div>
+        )}
+
+        {isOutOfStock && (
+          <span className="absolute top-2 left-2 bg-red-600/90 text-white text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md shadow-sm">
+            Out of Stock
+          </span>
         )}
 
         {onToggleWishlist && (
@@ -63,12 +72,12 @@ export function BookCard({
         )}
       </div>
 
-      <div className="p-2.5 sm:p-3 flex flex-col flex-1">
+      <div className="p-2.5 sm:p-3 flex flex-col flex-1 min-w-0">
         <span className="rating-badge w-fit mb-1">
           {product.rating || '4.5'} ★
         </span>
 
-        <h3 className="text-xs sm:text-sm font-semibold text-gray-800 line-clamp-2 min-h-[2.25rem] sm:min-h-[2.5rem] mb-1.5 leading-snug">
+        <h3 className="text-xs sm:text-sm font-semibold text-gray-800 line-clamp-2 min-h-[2.25rem] sm:min-h-[2.5rem] mb-1.5 leading-snug break-words">
           {product.productName}
         </h3>
 

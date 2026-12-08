@@ -218,14 +218,16 @@ export function AdminProductsPage() {
                 {products.map((product) => (
                   <tr key={product._id} className="hover:bg-gray-50">
                     <td className="px-6 py-4">
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-3 min-w-0 max-w-xs sm:max-w-sm">
                         <img
                           src={resolveImageUrl(product.productImage?.[0], FALLBACK_BOOK_IMAGE)}
                           alt={product.productName}
                           className="w-12 h-16 object-cover rounded-lg bg-gray-100 shrink-0"
                         />
-                        <div>
-                          <p className="font-bold text-gray-900">{product.productName}</p>
+                        <div className="min-w-0">
+                          <p className="font-bold text-gray-900 line-clamp-2 break-words">
+                            {product.productName}
+                          </p>
                           <p className="text-xs text-gray-500">₹{product.regularPrice}</p>
                         </div>
                       </div>

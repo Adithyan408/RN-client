@@ -334,7 +334,9 @@ export function OrderDetailsPage() {
                       />
 
                       <div className="flex-1 min-w-0">
-                        <p className="font-bold text-gray-900">{item.productName}</p>
+                        <p className="font-bold text-gray-900 line-clamp-2 break-words">
+                          {item.productName}
+                        </p>
                         <p className="text-xs text-gray-500 mt-1">
                           Qty: {item.quantity} × {formatCurrency(item.unitPrice)} ={' '}
                           <span className="font-bold text-gray-800">

@@ -49,10 +49,27 @@ export function AdminAddProductPage() {
 
   const handleFilesSelected = (e: ChangeEvent<HTMLInputElement>) => {
     const selected = Array.from(e.target.files ?? []);
-    if (selected.length > 0) {
-      setCropQueue((prev) => [...prev, ...selected.slice(0, 5 - croppedImages.length)]);
-    }
     e.target.value = '';
+    if (selected.length === 0) return;
+
+    const validImages = selected.filter((file) => file.type.startsWith('image/'));
+    if (validImages.length < selected.length) {
+      showToast('Only image files are supported', 'error');
+    }
+
+    const remainingSlots = Math.max(0, 5 - croppedImages.length - cropQueue.length);
+    if (remainingSlots === 0) {
+      showToast('Maximum 5 cover images allowed per book', 'info');
+      return;
+    }
+
+    if (validImages.length > remainingSlots) {
+      showToast(`Only ${remainingSlots} more image(s) can be added (max 5)`, 'info');
+    }
+
+    if (validImages.length > 0) {
+      setCropQueue((prev) => [...prev, ...validImages.slice(0, remainingSlots)]);
+    }
   };
 
   const handleCropConfirm = (croppedFile: File) => {
@@ -353,7 +370,9 @@ export function AdminAddProductPage() {
               onChange={handleFilesSelected}
               className="block text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-600 hover:file:bg-indigo-100"
             />
-            {errors.images && <p className="text-xs text-red-500">{errors.images}</p>}
+            {(errors.images || errors.imageUrls) && (
+              <p className="text-xs text-red-500">{errors.images || errors.imageUrls}</p>
+            )}
 
             {croppedImages.length > 0 && (
               <div className="flex flex-wrap gap-3 pt-2">
@@ -387,6 +406,7 @@ export function AdminAddProductPage() {
         file={cropQueue[0] ?? null}
         aspectRatio={3 / 4}
         title="Crop Book Cover (3:4)"
+        queueRemaining={cropQueue.length}
         onCancel={() => setCropQueue((prev) => prev.slice(1))}
         onConfirm={handleCropConfirm}
       />

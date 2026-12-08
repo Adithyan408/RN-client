@@ -237,9 +237,9 @@ export function ProductDetailsPage() {
           </div>
 
           {/* Right Column: Book Metadata */}
-          <div className="w-full lg:w-1/2 space-y-8">
-            <div className="bg-white p-6 lg:p-0 rounded-2xl lg:bg-transparent">
-              <h1 className="text-2xl lg:text-4xl font-black text-gray-900 leading-tight mb-2">
+          <div className="w-full lg:w-1/2 space-y-8 min-w-0">
+            <div className="bg-white p-5 sm:p-6 lg:p-0 rounded-2xl lg:bg-transparent">
+              <h1 className="text-2xl lg:text-4xl font-black text-gray-900 leading-tight mb-2 break-words">
                 {product.productName}
               </h1>
               <p className="text-blue-600 font-bold text-lg mb-4">
@@ -321,7 +321,7 @@ export function ProductDetailsPage() {
                     key={similar._id}
                     type="button"
                     onClick={() => navigate(`/product?id=${similar._id}`)}
-                    className="group cursor-pointer text-left flex flex-col h-full"
+                    className="group cursor-pointer text-left flex flex-col h-full min-w-0 overflow-hidden"
                   >
                     <div className="aspect-[2/3] bg-gray-50 rounded-xl overflow-hidden mb-3 border border-gray-100 p-4 flex items-center justify-center">
                       <img
@@ -330,7 +330,7 @@ export function ProductDetailsPage() {
                         className="max-h-full max-w-full object-contain group-hover:scale-110 transition duration-500"
                       />
                     </div>
-                    <h4 className="font-bold text-gray-800 text-xs sm:text-sm line-clamp-1">
+                    <h4 className="font-bold text-gray-800 text-xs sm:text-sm line-clamp-2 break-words min-h-[2.25rem]">
                       {similar.productName}
                     </h4>
                     <div className="mt-1 flex items-center gap-2">

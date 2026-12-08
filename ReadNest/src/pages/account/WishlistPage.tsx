@@ -158,7 +158,7 @@ export function WishlistPage() {
           />
         ) : (
           <div className="flex flex-col lg:flex-row gap-6">
-            <div className="flex-1 space-y-4">
+            <div className="flex-1 min-w-0 space-y-4">
               {wishlist.map((item) => (
                 <div
                   key={item._id}
@@ -179,7 +179,7 @@ export function WishlistPage() {
                     <div className="flex-1 min-w-0">
                       <Link
                         to={`/product?id=${item._id}`}
-                        className="text-sm sm:text-base font-bold text-gray-900 hover:text-indigo-600 line-clamp-2 sm:line-clamp-1"
+                        className="text-sm sm:text-base font-bold text-gray-900 hover:text-indigo-600 line-clamp-2 break-words"
                       >
                         {item.productName}
                       </Link>

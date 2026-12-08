@@ -222,7 +222,7 @@ export function PaymentPage() {
         <Breadcrumbs items={data.breadcrumbs ?? []} />
 
         <div className="flex flex-col lg:flex-row gap-6 lg:gap-10 mt-6">
-          <div className="flex-1 space-y-6">
+          <div className="flex-1 min-w-0 space-y-6">
             <div className="bg-white p-5 lg:p-6 rounded-2xl shadow-sm border border-gray-100">
               <h2 className="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
                 <i className="fas fa-truck text-blue-600 text-sm" /> Shipping Details
@@ -256,12 +256,12 @@ export function PaymentPage() {
               <h2 className="text-lg font-bold text-gray-800 mb-4">Order Items</h2>
               <div className="max-h-60 overflow-y-auto no-scrollbar divide-y divide-gray-50">
                 {data.cart.map((item) => (
-                  <div key={item._id} className="py-3 flex items-center gap-4">
+                  <div key={item._id} className="py-3 flex items-start justify-between gap-4">
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-bold text-gray-800 line-clamp-1">
+                      <p className="text-sm font-bold text-gray-800 line-clamp-2 break-words">
                         {item.name}
                       </p>
-                      <p className="text-xs text-gray-400">
+                      <p className="text-xs text-gray-400 mt-0.5">
                         Qty: {item.quantity} × {formatCurrency(item.price)}
                       </p>
                     </div>
@@ -280,8 +280,8 @@ export function PaymentPage() {
             </div>
           </div>
 
-          <div className="w-full lg:w-96">
-            <div className="bg-white p-6 lg:p-8 rounded-2xl shadow-xl border border-blue-50 lg:sticky lg:top-24">
+          <div className="w-full lg:w-96 shrink-0">
+            <div className="bg-white p-6 lg:p-8 rounded-2xl shadow-xl border border-blue-50 lg:sticky lg:top-[calc(var(--navbar-height,80px)+1rem)]">
               <h2 className="text-xl font-bold text-gray-900 mb-6">Checkout</h2>
 
               <div className="space-y-2">

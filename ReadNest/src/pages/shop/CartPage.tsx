@@ -170,9 +170,12 @@ export function CartPage() {
           </div>
         ) : (
           <div className="flex flex-col lg:flex-row gap-8 mt-4">
-            <div className="flex-1 space-y-4">
+            <div className="flex-1 min-w-0 space-y-4">
               {cart.map((item) => (
-              <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 bg-white rounded-2xl p-3.5 sm:p-5 shadow-sm border border-gray-100">
+                <div
+                  key={item._id}
+                  className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 bg-white rounded-2xl p-3.5 sm:p-5 shadow-sm border border-gray-100"
+                >
                   <div className="flex items-start gap-3 sm:gap-4 flex-1 min-w-0">
                     <Link
                       to={`/product?id=${item._id}`}
@@ -188,7 +191,7 @@ export function CartPage() {
                     <div className="flex-1 min-w-0">
                       <Link
                         to={`/product?id=${item._id}`}
-                        className="text-sm sm:text-base font-bold text-gray-900 hover:text-indigo-600 line-clamp-2 sm:line-clamp-1"
+                        className="text-sm sm:text-base font-bold text-gray-900 hover:text-indigo-600 line-clamp-2 break-words"
                       >
                         {item.name}
                       </Link>

@@ -193,7 +193,7 @@ export function AdminOrderDetailsPage() {
                 return (
                   <div key={item._id} className="py-5 space-y-3">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <div className="flex items-center gap-4">
+                      <div className="flex items-start sm:items-center gap-4 flex-1 min-w-0">
                         <img
                           src={resolveImageUrl(
                             Array.isArray(item.productImage)
@@ -202,10 +202,12 @@ export function AdminOrderDetailsPage() {
                             FALLBACK_BOOK_IMAGE,
                           )}
                           alt={item.productName}
-                          className="w-16 h-20 object-cover rounded-xl bg-gray-100"
+                          className="w-16 h-20 object-cover rounded-xl bg-gray-100 shrink-0"
                         />
-                        <div>
-                          <p className="font-bold text-gray-900">{item.productName}</p>
+                        <div className="min-w-0 flex-1">
+                          <p className="font-bold text-gray-900 line-clamp-2 break-words">
+                            {item.productName}
+                          </p>
                           <p className="text-xs text-gray-500">
                             Qty: {item.quantity} × {formatCurrency(item.unitPrice)} ={' '}
                             <span className="font-bold text-gray-800">
