@@ -3,6 +3,7 @@ import { lazy, Suspense } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { ProtectedUserRoute } from '../components/common/ProtectedRoute';
+import { RouteErrorBoundary } from '../components/common/RouteErrorBoundary';
 
 const HomePage = lazy(() => import('../pages/shop/HomePage').then((m) => ({ default: m.HomePage })));
 const ProductDetailsPage = lazy(() =>
@@ -140,7 +141,10 @@ const withSuspense = (element: React.ReactNode) => (
 );
 
 export const router = createBrowserRouter([
-  // Public & Storefront
+  {
+    errorElement: <RouteErrorBoundary />,
+    children: [
+      // Public & Storefront
   { path: '/', element: withSuspense(<HomePage />) },
   { path: '/product', element: withSuspense(<ProductDetailsPage />) },
   { path: '/login', element: withSuspense(<LoginPage />) },
@@ -312,6 +316,8 @@ export const router = createBrowserRouter([
   { path: '/admin/pageerror', element: withSuspense(<AdminErrorPage />) },
   { path: '/admin/*', element: withSuspense(<AdminErrorPage />) },
 
-  // Global 404 Fallback
-  { path: '*', element: withSuspense(<NotFoundPage />) },
+      // Global 404 Fallback
+      { path: '*', element: withSuspense(<NotFoundPage />) },
+    ],
+  },
 ]);

@@ -9,6 +9,9 @@ export default defineConfig({
     // Remove this `apply` property to enable devtools for build as well
     apply: 'serve',
   },
+  optimizeDeps: {
+    include: ['cropperjs', 'sweetalert2'],
+  },
   plugins: [
     tailwindcss(),
     react(),
