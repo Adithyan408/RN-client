@@ -14,6 +14,8 @@ export function PromotionalBanner({
       <img
         src={resolveImageUrl(imageSrc, FALLBACK_BANNER_IMAGE)}
         alt={alt}
+        loading="lazy"
+        decoding="async"
         className="w-full h-40 sm:h-64 lg:h-80 object-cover"
       />
     </div>

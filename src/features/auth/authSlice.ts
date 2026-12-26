@@ -1,6 +1,5 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import { authService } from '../../services/auth.service';
-import { productService } from '../../services/product.service';
 import type { User } from '../../types/user.types';
 
 export interface AuthState {
@@ -24,7 +23,7 @@ export const hydrateUserSession = createAsyncThunk<
   void
 >('auth/hydrateUserSession', async () => {
   try {
-    const data = await productService.getHomeProducts({ page: 1 });
+    const data = await authService.getSessionStatus();
     return {
       user: data.user ?? null,
       cartCount: data.cartCount ?? 0,

@@ -1,7 +1,7 @@
 import type { MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
 import type { Category, Product } from '../../types/book.types';
-import { formatCurrency } from '../../utils/formatters';
+import { FALLBACK_BOOK_IMAGE, formatCurrency, resolveImageUrl } from '../../utils/formatters';
 import { getEffectiveOfferPricing } from '../../utils/offer';
 
 interface BookCardProps {
@@ -10,6 +10,7 @@ interface BookCardProps {
   isWishlisted?: boolean;
   onToggleWishlist?: (productId: string) => void;
   linkQuery?: string;
+  priority?: boolean;
 }
 
 export function BookCard({
@@ -18,6 +19,7 @@ export function BookCard({
   isWishlisted = false,
   onToggleWishlist,
   linkQuery = '',
+  priority = false,
 }: BookCardProps) {
   const { hasOffer, offerPrice } = getEffectiveOfferPricing(product, category);
   const isOutOfStock = Number(product.stock ?? 0) <= 0;
@@ -37,9 +39,11 @@ export function BookCard({
       <div className="relative aspect-[2/3] bg-gray-100 overflow-hidden shrink-0">
         {product.productImage && product.productImage.length > 0 ? (
           <img
-            src={product.productImage[0]}
+            src={resolveImageUrl(product.productImage[0], FALLBACK_BOOK_IMAGE)}
             alt={product.productName}
-            loading="lazy"
+            loading={priority ? 'eager' : 'lazy'}
+            fetchPriority={priority ? 'high' : 'auto'}
+            decoding="async"
             className={`w-full h-full object-cover group-hover:scale-105 transition duration-300 ${
               isOutOfStock ? 'opacity-80' : ''
             }`}

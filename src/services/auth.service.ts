@@ -1,5 +1,6 @@
 import { API_BASE_URL, api } from './api';
 import type { ApiActionResponse } from '../types/api.types';
+import type { User } from '../types/user.types';
 
 export interface LoginPayload {
   email: string;
@@ -87,6 +88,16 @@ export const authService = {
 
   logout: async (): Promise<ApiActionResponse> => {
     const { data } = await api.get('/logout');
+    return data;
+  },
+
+  getSessionStatus: async (): Promise<{
+    success: boolean;
+    user: User | null;
+    cartCount: number;
+    authenticated: boolean;
+  }> => {
+    const { data } = await api.get('/auth/session');
     return data;
   },
 };

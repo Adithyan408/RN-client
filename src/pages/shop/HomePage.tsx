@@ -4,7 +4,6 @@ import { useAppDispatch } from '../../app/hooks';
 import { PromotionalBanner } from '../../components/banners/PromotionalBanner';
 import { BookCard } from '../../components/books/BookCard';
 import { EmptyState } from '../../components/common/EmptyState';
-import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import { Pagination } from '../../components/common/Pagination';
 import { MainLayout } from '../../components/layout/MainLayout';
 import { useUI } from '../../context/UIContext';
@@ -64,14 +63,15 @@ export function HomePage() {
         if (!active) return;
         setData(res);
         setWishlistIds(res.wishlistProducts ?? []);
+        setLoading(false);
         dispatch(setUser(res.user ?? null));
         dispatch(setCartCount(res.cartCount ?? 0));
       })
       .catch(() => {
-        if (active) showToast('Failed to load catalog.', 'error');
-      })
-      .finally(() => {
-        if (active) setLoading(false);
+        if (active) {
+          setLoading(false);
+          showToast('Failed to load catalog.', 'error');
+        }
       });
     return () => {
       active = false;
@@ -443,7 +443,25 @@ export function HomePage() {
             {/* Products Area */}
               <main className="flex-1 min-w-0">
                 {loading ? (
-                  <LoadingSpinner message="Loading books..." />
+                  <div
+                    className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6 items-stretch"
+                    aria-label="Loading books"
+                  >
+                    {Array.from({ length: 8 }).map((_, idx) => (
+                      <div
+                        key={idx}
+                        className="bg-white rounded-xl shadow-sm overflow-hidden flex flex-col animate-pulse"
+                      >
+                        <div className="aspect-[2/3] bg-gray-200" />
+                        <div className="p-2.5 sm:p-3 space-y-2">
+                          <div className="h-4 w-12 bg-gray-200 rounded" />
+                          <div className="h-4 w-full bg-gray-200 rounded" />
+                          <div className="h-4 w-2/3 bg-gray-200 rounded" />
+                          <div className="h-5 w-16 bg-gray-200 rounded mt-2" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 ) : products.length === 0 ? (
                   <EmptyState
                     title="No books found"
@@ -452,7 +470,7 @@ export function HomePage() {
                 ) : (
                   <>
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6 items-stretch">
-                      {(showHomeBanner ? products.slice(0, 8) : products).map((product) => (
+                      {(showHomeBanner ? products.slice(0, 8) : products).map((product, index) => (
                         <BookCard
                           key={product._id}
                           product={product}
@@ -460,6 +478,7 @@ export function HomePage() {
                           isWishlisted={wishlistIds.includes(product._id)}
                           onToggleWishlist={(id) => void handleWishlistToggle(id)}
                           linkQuery={data?.baseQuery ?? ''}
+                          priority={index < 4}
                         />
                       ))}
                     </div>
