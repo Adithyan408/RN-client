@@ -30,11 +30,9 @@ export function Navbar() {
     syncHeight();
     const observer = new ResizeObserver(syncHeight);
     observer.observe(el);
-    window.addEventListener('resize', syncHeight);
 
     return () => {
       observer.disconnect();
-      window.removeEventListener('resize', syncHeight);
     };
   }, []);
 

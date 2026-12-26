@@ -4,8 +4,8 @@ import { createBrowserRouter } from 'react-router-dom';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { ProtectedUserRoute } from '../components/common/ProtectedRoute';
 import { RouteErrorBoundary } from '../components/common/RouteErrorBoundary';
+import { HomePage } from '../pages/shop/HomePage';
 
-const HomePage = lazy(() => import('../pages/shop/HomePage').then((m) => ({ default: m.HomePage })));
 const ProductDetailsPage = lazy(() =>
   import('../pages/shop/ProductDetailsPage').then((m) => ({ default: m.ProductDetailsPage })),
 );
@@ -145,7 +145,7 @@ export const router = createBrowserRouter([
     errorElement: <RouteErrorBoundary />,
     children: [
       // Public & Storefront
-  { path: '/', element: withSuspense(<HomePage />) },
+  { path: '/', element: <HomePage /> },
   { path: '/product', element: withSuspense(<ProductDetailsPage />) },
   { path: '/login', element: withSuspense(<LoginPage />) },
   { path: '/signup', element: withSuspense(<SignupPage />) },
